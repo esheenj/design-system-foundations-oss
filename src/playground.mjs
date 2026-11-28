@@ -4,11 +4,14 @@ const $=selector=>document.querySelector(selector);
 const initial=Object.freeze({brand:"#2563eb",text:"#111827",surface:"#ffffff",spacing:16});
 let latestCss="";
 function readTheme(){
+ const brand=$("#brand-hex").value;
+ if(!/^#[0-9a-fA-F]{6}$/.test(brand))
+  throw new TokenError("Brand hex must use #RRGGBB.");
  const spacing=Number($("#spacing").value);
  if(!Number.isSafeInteger(spacing)||spacing<4||spacing>32||spacing%4!==0)
   throw new TokenError("Spacing must be 4–32 in increments of 4.");
  return {
-  color:{brand:$("#brand").value,text:$("#text-color").value,
+  color:{brand,text:$("#text-color").value,
          surface:$("#surface").value,action:"{color.brand}"},
   spacing:{base:spacing+"px"}
  };
@@ -16,6 +19,8 @@ function readTheme(){
 function render(){
  try{
   const theme=readTheme();
+  $("#brand-hex").setAttribute("aria-invalid","false");
+  $("#brand").value=theme.color.brand;
   const {resolved,css}=compileTheme(theme);
   const colors={brand:resolved["color.brand"],text:resolved["color.text"],
    surface:resolved["color.surface"],action:resolved["color.action"]};
@@ -31,15 +36,21 @@ function render(){
   $("#status").textContent="Compiled locally; no file uploaded.";
   $("#download").disabled=false;
  }catch(error){
-  $("#status").textContent=error instanceof TokenError?"Invalid fictional token input.":"Unable to compile sample.";
+  $("#brand-hex").setAttribute("aria-invalid",String(!/^#[0-9a-fA-F]{6}$/.test($("#brand-hex").value)));
+  $("#status").textContent=error instanceof TokenError?"Invalid fictional token input. Use a six-digit brand hex color and valid spacing.":"Unable to compile sample.";
   $("#download").disabled=true;
  }
 }
-["#brand","#text-color","#surface","#spacing"].forEach(id=>{
- $(id).addEventListener("input",render);
- $(id).addEventListener("change",render);
+["#brand","#brand-hex","#text-color","#surface","#spacing"].forEach(id=>{
+ const update=()=>{
+  if(id==="#brand")$("#brand-hex").value=$("#brand").value;
+  render();
+ };
+ $(id).addEventListener("input",update);
+ $(id).addEventListener("change",update);
 });
 $("#reset").addEventListener("click",()=>{
+ $("#brand-hex").value=initial.brand;
  $("#brand").value=initial.brand;$("#text-color").value=initial.text;
  $("#surface").value=initial.surface;$("#spacing").value=String(initial.spacing);
  render();$("#brand").focus();
