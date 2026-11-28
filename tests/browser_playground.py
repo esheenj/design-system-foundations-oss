@@ -137,5 +137,56 @@ class TokenPlaygroundBrowserTests(unittest.TestCase):
         self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"),320)
         self.assertIn("connect-src 'none'",self.page.locator('meta[http-equiv="Content-Security-Policy"]').get_attribute("content"))
 
+
+    def _tab_to(self, selector):
+        for _ in range(16):
+            if self.page.locator(selector).evaluate("el=>el===document.activeElement"):
+                style=self.page.locator(selector).evaluate(
+                    "el=>({style:getComputedStyle(el).outlineStyle,width:parseFloat(getComputedStyle(el).outlineWidth)})")
+                self.assertNotEqual(style["style"],"none")
+                self.assertGreaterEqual(style["width"],2)
+                return
+            self.page.keyboard.press("Tab")
+        self.fail("Keyboard Tab did not reach "+selector)
+
+    def test_keyboard_hex_spacing_reset_and_download(self):
+        # Native color-picker popups differ by platform: edit a labeled hex field.
+        expect(self.page.get_by_label("Brand hex (#RRGGBB)")).to_be_visible(timeout=3000)
+        original=self.page.locator("#compiled").input_value()
+        self._tab_to("#brand-hex")
+        self.page.keyboard.press("ControlOrMeta+A")
+        self.page.keyboard.insert_text("invalid")
+        expect(self.page.locator("#brand-hex")).to_have_attribute("aria-invalid","true")
+        expect(self.page.locator("#download")).to_be_disabled()
+        self.assertEqual(self.page.locator("#compiled").input_value(),original)
+        self.page.keyboard.press("ControlOrMeta+A")
+        self.page.keyboard.insert_text("#ee3377")
+        expect(self.page.locator("#brand-hex")).to_have_attribute("aria-invalid","false")
+        expect(self.page.locator("#brand")).to_have_value("#ee3377")
+        self._tab_to("#spacing")
+        self.page.keyboard.press("ArrowRight")
+        expect(self.page.locator("#spacing-output")).to_have_text("20")
+        css=self.page.locator("#compiled").input_value()
+        self.assertIn("--color-brand: #ee3377;",css)
+        self.assertIn("--color-action: #ee3377;",css)
+        self.assertIn("--spacing-base: 20px;",css)
+        self._tab_to("#download")
+        with self.page.expect_download() as pending:
+            self.page.keyboard.press("Enter")
+        download=pending.value
+        self.assertEqual(download.suggested_filename,"fictional-theme-tokens.css")
+        self.assertIsNone(download.failure())
+        with tempfile.TemporaryDirectory(prefix="fictional-keyboard-css-") as directory:
+            destination=Path(directory)/"theme.css"
+            download.save_as(destination)
+            self.assertEqual(destination.read_text(encoding="utf-8"),css)
+        self.page.keyboard.press("Shift+Tab")
+        expect(self.page.locator("#reset")).to_be_focused()
+        self.page.keyboard.press("Enter")
+        expect(self.page.locator("#brand")).to_be_focused()
+        expect(self.page.locator("#brand-hex")).to_have_value("#2563eb")
+        expect(self.page.locator("#spacing-output")).to_have_text("16")
+        self.assertEqual(self.page.locator("#compiled").input_value(),original)
+
 if __name__=="__main__":
     unittest.main(verbosity=2)
