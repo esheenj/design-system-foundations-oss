@@ -26,6 +26,8 @@
 
 The original `index.html` now lets you change fictional brand/text/surface colors and spacing, inspect CSS emitted by the **real** `compileTheme` library, see alias propagation and a numeric contrast ratio, and download the compiled CSS locally. No app install, account, telemetry, remote API or injected HTML is used.
 
+For direct keyboard entry, Tab to **Brand hex (#RRGGBB)** and type a six-digit hex color. It stays synchronized with the brand picker and action alias. Invalid text marks the field and disables CSS download while preserving the last valid preview; correct the value or use **Reset theme**. The spacing slider supports arrow keys, and Reset/Download support Enter. The focused Chrome regression checks those paths and the downloaded CSS bytes; native color-picker dialogs vary by platform, and screen-reader, physical-device and WCAG acceptance are separate.
+
 ```sh
 npm test
 npm run demo
