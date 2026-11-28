@@ -115,7 +115,7 @@ class TokenPlaygroundBrowserTests(unittest.TestCase):
                 })""")
                 self.assertLessEqual(layout["page"],layout["viewport"])
                 self.assertEqual(layout["rows"],1)
-                self.assertEqual(layout["controls"],4)
+                self.assertEqual(layout["controls"],5)
 
 
     def test_hosted_control_audit_and_hostile_metadata_inert(self):
