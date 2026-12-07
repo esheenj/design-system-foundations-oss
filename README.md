@@ -99,7 +99,8 @@ The source lives in [`src/tokens.mjs`](src/tokens.mjs), the complete runnable ex
 | --- | --- |
 | `flattenTokens(input)` | Convert supported nested token objects into dot-separated paths. |
 | `compileTheme(tokens)` | Return `{ resolved, css }` with resolved aliases and stable CSS custom properties. |
-| `contrastRatio(foreground, background)` | Return a rounded numeric contrast ratio for two `#RRGGBB` colors. |
+| `contrastRatio(foreground, background)` | Return a rounded numeric contrast ratio for two `#RRGGBB` colors (display only). |
+| `contrastRatioUnrounded(foreground, background)` | Return the unrounded JavaScript numeric ratio for threshold comparisons. |
 | `TokenError` | Explicit error type for unsupported or invalid input. |
 | `MAX_GROUP_DEPTH` | Maximum nesting depth threshold (`10`) for token groups. |
 
@@ -171,3 +172,19 @@ See [MVP tracking](https://github.com/esheenj/design-system-foundations-oss/issu
 The original [Control Audit Playground](https://esheenj.github.io/design-system-foundations-oss/audit.html) demonstrates **three metadata-only heuristics** on invented controls: missing accessible names, example low text contrast and small touch targets. It uses `src/audit-controls.mjs` and the existing `contrastRatio` utility, a static ES-module browser adapter and immutable findings. It does **not** inspect a real DOM, verify assistive technology or certify WCAG conformance.
 
 Run `node --test tests/audit-controls.test.mjs` (invalid-input and numerical examples) or full `npm test`; exact staged browser and Pages deployment are separate evidence gates. No third-party runtime code, accounts, uploads or telemetry. It is one additional hosted tool in this repo, not a new independent repository.
+
+### Contrast thresholds and display rounding
+
+The Control Audit compares its illustrative **4.5** threshold against the
+unrounded computed ratio. Its two-decimal display can show **4.50:1** for values
+on either side of that boundary: `#6e7978` against white is approximately
+4.497596 and retains `LOW_TEXT_CONTRAST_EXAMPLE`; `#6e7977` against white is
+approximately 4.502254 and does not receive that flag. Reversing the pair gives
+the same result. The display explicitly explains this distinction.
+
+Use `contrastRatioUnrounded` for numerical comparisons; the original
+`contrastRatio` API preserves its rounded output for compatibility.
+[W3C's contrast explanation](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)
+describes why threshold comparisons must not round the computed ratio.
+These synthetic color calculations do not inspect actual text, exceptions,
+rendering, semantics or assistive technology and do not establish conformance.

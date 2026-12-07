@@ -18,6 +18,20 @@ test("audits fictional controls with explainable stable findings",()=>{
  assert(Object.isFrozen(result.rows));
  assert.deepEqual(rows,fixture(),"input remains unchanged");
 });
+
+test("threshold decisions retain the low-contrast flag when display rounds up",()=>{
+ const base=fixture()[0];
+ const below={...base,foreground:"#6e7978"},above={...base,foreground:"#6e7977"};
+ for(const [row,low] of [[below,true],[above,false]]){
+  for(const reversed of [false,true]){
+   const input=reversed?{...row,foreground:row.background,background:row.foreground}:row;
+   const report=auditControls([input]);
+   assert.equal(report.rows[0].contrastRatio,4.5,"both display as 4.50");
+   assert.equal(report.rows[0].findings.includes("LOW_TEXT_CONTRAST_EXAMPLE"),low);
+   assert.match(report.disclaimer,/Not a DOM audit/);
+  }
+ }
+});
 test("rejects oversized, malformed or forged metadata without partial success",()=>{
  const base=fixture()[0];
  for(const invalid of [
@@ -36,3 +50,4 @@ test("does not render or execute markup-looking name strings",()=>{
  assert.equal(result.rows[0].findings.length,0);
  assert.equal(auditControls(rows).findings,result.findings);
 });
+

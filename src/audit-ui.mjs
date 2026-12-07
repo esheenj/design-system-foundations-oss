@@ -24,7 +24,7 @@ function draw(){
   const heading=document.createElement("strong");
   heading.textContent=row.id+" — "+(row.name||"no supplied name");
   const metrics=document.createElement("p");
-  metrics.textContent="Example contrast ratio: "+row.contrastRatio.toFixed(2)+":1";
+  metrics.textContent="Example contrast ratio: "+row.contrastRatio.toFixed(2)+":1 (rounded display; threshold uses unrounded ratio)";
   const notes=document.createElement("p");
   notes.textContent=row.findings.length?row.findings.join(" · "):"No modeled heuristic flags (not proof of accessibility).";
   li.append(heading,metrics,notes);
@@ -38,3 +38,4 @@ field("reset-audit").addEventListener("click",()=>{
  field("fixture").focus();
 });
 draw();
+
