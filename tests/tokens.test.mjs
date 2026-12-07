@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { compileTheme, contrastRatio, flattenTokens, MAX_GROUP_DEPTH, TokenError } from "../src/tokens.mjs";
+import { compileTheme, contrastRatio, contrastRatioUnrounded, flattenTokens, MAX_GROUP_DEPTH, TokenError } from "../src/tokens.mjs";
 import { demoTokens } from "../examples/sample.mjs";
 
 test("compiles theme, resolves aliases and produces stable CSS", () => {
@@ -149,3 +149,21 @@ test("handles cyclic and shared null-prototype groups correctly", () => {
   assert.match(css, /--box-pad-size: 8px;/);
   assert.match(css, /--panel-pad-size: 8px;/);
 });
+
+test("unrounded contrast separates opposite threshold sides with identical displays", () => {
+  const below=contrastRatioUnrounded("#6e7978","#ffffff");
+  const above=contrastRatioUnrounded("#6e7977","#ffffff");
+  assert(Math.abs(below-4.4975956603938485)<1e-12);
+  assert(Math.abs(above-4.502254260375699)<1e-12);
+  assert(below<4.5 && above>4.5);
+  assert.equal(contrastRatio("#6e7978","#ffffff"),4.5);
+  assert.equal(contrastRatio("#6e7977","#ffffff"),4.5);
+  assert.equal(contrastRatioUnrounded("#ffffff","#6e7978"),below);
+  assert.equal(contrastRatioUnrounded("#000000","#ffffff"),21);
+  assert.equal(contrastRatioUnrounded("#ffffff","#ffffff"),1);
+  for (const invalid of ["red","#fff","#ffffff00",null]) {
+    assert.throws(()=>contrastRatioUnrounded(invalid,"#ffffff"),TokenError);
+    assert.throws(()=>contrastRatioUnrounded("#ffffff",invalid),TokenError);
+  }
+});
+

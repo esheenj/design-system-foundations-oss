@@ -1,5 +1,5 @@
 // Original offline heuristic workbook: NOT an accessibility audit or certification.
-import {contrastRatio} from "./tokens.mjs";
+import {contrastRatio,contrastRatioUnrounded} from "./tokens.mjs";
 export class AuditFault extends Error {
  constructor(code){super(code);this.name="AuditFault";this.code=code;}
 }
@@ -29,7 +29,7 @@ export function auditControls(rows) {
   const ratio=contrastRatio(row.foreground,row.background);
   const notes=[];
   if(row.name.trim().length===0)notes.push("MISSING_ACCESSIBLE_NAME_EXAMPLE");
-  if(ratio<4.5)notes.push("LOW_TEXT_CONTRAST_EXAMPLE");
+  if(contrastRatioUnrounded(row.foreground,row.background)<4.5)notes.push("LOW_TEXT_CONTRAST_EXAMPLE");
   if(row.width<24||row.height<24)notes.push("SMALL_TARGET_EXAMPLE");
   return Object.freeze({id:row.id,name:row.name,contrastRatio:ratio,findings:Object.freeze(notes)});
  });
@@ -41,3 +41,4 @@ export function auditControls(rows) {
   rows:Object.freeze(results)
  });
 }
+

@@ -188,5 +188,25 @@ class TokenPlaygroundBrowserTests(unittest.TestCase):
         expect(self.page.locator("#spacing-output")).to_have_text("16")
         self.assertEqual(self.page.locator("#compiled").input_value(),original)
 
+
+    def test_control_audit_uses_unrounded_threshold_with_rounded_display(self):
+        self.page.goto(self.origin+"/audit.html")
+        self.page.locator("#fixture").fill('[{"id":"fictional-below","name":"Invented below","foreground":"#6e7978","background":"#ffffff","width":48,"height":48},{"id":"fictional-above","name":"Invented above","foreground":"#6e7977","background":"#ffffff","width":48,"height":48}]')
+        self.page.locator("#run-audit").click()
+        expect(self.page.locator("#status")).to_contain_text("1 illustrative findings")
+        rows=self.page.locator("#rows li")
+        self.assertEqual(rows.count(),2)
+        for index in (0,1):
+            expect(rows.nth(index)).to_contain_text("4.50:1")
+            expect(rows.nth(index)).to_contain_text("rounded display; threshold uses unrounded ratio")
+        expect(rows.nth(0)).to_contain_text("LOW_TEXT_CONTRAST_EXAMPLE")
+        expect(rows.nth(1)).to_contain_text("No modeled heuristic flags")
+        self.page.locator("#fixture").fill('[{"id":"fictional-invalid"}]')
+        self.page.locator("#run-audit").click()
+        expect(self.page.locator("#status")).to_contain_text("Rejected:")
+        self.assertEqual(self.page.locator("#rows li").count(),0)
+
+
 if __name__=="__main__":
     unittest.main(verbosity=2)
+

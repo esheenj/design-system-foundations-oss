@@ -77,8 +77,15 @@ function luminance(hex) {
   return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
 }
 
-export function contrastRatio(foreground, background) {
+// Use this unrounded numeric result for threshold comparisons, not display rounding.
+export function contrastRatioUnrounded(foreground, background) {
   const a = luminance(foreground);
   const b = luminance(background);
-  return Math.round(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) * 100) / 100;
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
+
+// Preserve the original two-decimal display API.
+export function contrastRatio(foreground, background) {
+  return Math.round(contrastRatioUnrounded(foreground, background) * 100) / 100;
+}
+
