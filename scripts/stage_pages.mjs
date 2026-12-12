@@ -4,7 +4,7 @@ import {resolve,dirname,join,sep} from "node:path";
 import {fileURLToPath} from "node:url";
 import {createHash} from "node:crypto";
 const ROOT=fileURLToPath(new URL("../",import.meta.url));
-const FILES=Object.freeze(["index.html","audit.html","src/audit-controls.mjs","src/audit-ui.mjs","src/playground.mjs","src/tokens.mjs"]);
+const FILES=Object.freeze(["index.html","audit.html","src/audit-controls.mjs","src/audit-ui.mjs","src/compare.mjs","src/playground.mjs","src/tokens.mjs"]);
 const SCHEMA="public-design-tokens-pages-v1";
 function fail(reason){throw Error("PUBLIC_PAGES_STAGE_"+reason);}
 async function checkedSource(root,relative){
@@ -47,7 +47,7 @@ export async function stagePages(destination){
    fail("STAGE_UNEXPECTED_FILE");
   const index=await readFile(join(out,"index.html"),"utf8");
   const adapter=await readFile(join(out,"src/playground.mjs"),"utf8");
-  if(!index.includes("./src/playground.mjs")||!adapter.includes("./tokens.mjs"))
+  if(!index.includes("./src/playground.mjs")||!adapter.includes("./tokens.mjs")||!adapter.includes("./compare.mjs"))
    fail("IMPORT_LINK_MISSING");
   const audit=await readFile(join(out,"audit.html"),"utf8");
   const auditUI=await readFile(join(out,"src/audit-ui.mjs"),"utf8");
@@ -67,3 +67,4 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  try{console.log(JSON.stringify(await stagePages(process.argv[2]||"dist/pages"),null,2));}
  catch(error){console.error(JSON.stringify({status:"REJECTED",reason:String(error.message).slice(0,90)}));process.exitCode=2;}
 }
+

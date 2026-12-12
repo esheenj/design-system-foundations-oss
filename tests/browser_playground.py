@@ -100,6 +100,27 @@ class TokenPlaygroundBrowserTests(unittest.TestCase):
         self.assertEqual(self.page.locator("#compiled").input_value(),css)
         expect(self.page.locator("#brand")).to_be_focused()
 
+    def test_resolved_theme_review_alias_changes_invalid_input_and_reset(self):
+        expect(self.page.locator("#comparison-status")).to_have_text("0 of 5 resolved tokens changed from the starting theme.")
+        self.assertEqual(self.page.locator("#theme-changes li").count(),0)
+        self._set("#brand-hex","#ee3377")
+        expect(self.page.locator("#comparison-status")).to_contain_text("2 of 5")
+        self.assertEqual(self.page.locator("#theme-changes li").all_text_contents(),[
+            "color.action: #2563eb → #ee3377","color.brand: #2563eb → #ee3377"])
+        self._set("#spacing","24")
+        expect(self.page.locator("#comparison-status")).to_contain_text("3 of 5")
+        expect(self.page.locator("#theme-changes li").last).to_have_text("spacing.base: 16px → 24px")
+        self._set("#brand-hex","invalid")
+        expect(self.page.locator("#comparison-status")).to_contain_text("unavailable")
+        self.assertEqual(self.page.locator("#theme-changes li").count(),0)
+        expect(self.page.locator("#download")).to_be_disabled()
+        self._set("#brand-hex","#2563eb")
+        expect(self.page.locator("#comparison-status")).to_contain_text("1 of 5")
+        self.page.locator("#reset").click()
+        expect(self.page.locator("#comparison-status")).to_contain_text("0 of 5")
+        self.assertEqual(self.page.locator("#theme-changes li").count(),0)
+        expect(self.page.locator("#brand")).to_be_focused()
+
     def test_responsive_and_semantic_controls(self):
         self.assertEqual(self.page.locator("h1").count(),1)
         self.assertEqual(self.page.locator("main").count(),1)
@@ -209,4 +230,5 @@ class TokenPlaygroundBrowserTests(unittest.TestCase):
 
 if __name__=="__main__":
     unittest.main(verbosity=2)
+
 
