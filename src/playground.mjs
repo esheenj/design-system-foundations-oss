@@ -1,7 +1,12 @@
 // Original offline browser adapter. No remote requests or user accounts.
 import {compileTheme,contrastRatio,TokenError} from "./tokens.mjs";
+import {compareThemes} from "./compare.mjs";
 const $=selector=>document.querySelector(selector);
 const initial=Object.freeze({brand:"#2563eb",text:"#111827",surface:"#ffffff",spacing:16});
+const startingTheme={
+ color:{brand:initial.brand,text:initial.text,surface:initial.surface,action:"{color.brand}"},
+ spacing:{base:initial.spacing+"px"}
+};
 let latestCss="";
 function readTheme(){
  const brand=$("#brand-hex").value;
@@ -17,11 +22,21 @@ function readTheme(){
  };
 }
 function render(){
+ $("#theme-changes").replaceChildren();
+ $("#comparison-status").textContent="Comparison unavailable until the current inputs are valid.";
  try{
   const theme=readTheme();
   $("#brand-hex").setAttribute("aria-invalid","false");
   $("#brand").value=theme.color.brand;
   const {resolved,css}=compileTheme(theme);
+  const comparison=compareThemes(startingTheme,theme);
+  for(const change of comparison.changes){
+   const item=document.createElement("li");
+   item.textContent=change.token+": "+change.before+" → "+change.after;
+   $("#theme-changes").append(item);
+  }
+  $("#comparison-status").textContent=comparison.summary.changed+" of "+
+   Object.keys(resolved).length+" resolved tokens changed from the starting theme.";
   const colors={brand:resolved["color.brand"],text:resolved["color.text"],
    surface:resolved["color.surface"],action:resolved["color.action"]};
   for(const [key,value] of Object.entries(colors))
@@ -64,3 +79,4 @@ $("#download").addEventListener("click",()=>{
  $("#status").textContent="Compiled fictional CSS prepared for local download; nothing uploaded.";
 });
 render();
+

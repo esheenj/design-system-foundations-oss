@@ -24,6 +24,8 @@
 
 ## Interactive token playground
 
+The **Changes from starting theme** panel lists resolved token differences from the fixed initial example. Editing the brand also shows its dependent action alias; spacing is compared separately. Invalid inputs clear the comparison until corrected, and Reset theme restores zero differences. This is a value review before CSS download, not a visual regression test or accessibility assessment. It reuses the offline `compareThemes` library without uploads or dependencies.
+
 The original `index.html` now lets you change fictional brand/text/surface colors and spacing, inspect CSS emitted by the **real** `compileTheme` library, see alias propagation and a numeric contrast ratio, and download the compiled CSS locally. No app install, account, telemetry, remote API or injected HTML is used.
 
 For direct keyboard entry, Tab to **Brand hex (#RRGGBB)** and type a six-digit hex color. It stays synchronized with the brand picker and action alias. Invalid text marks the field and disables CSS download while preserving the last valid preview; correct the value or use **Reset theme**. The spacing slider supports arrow keys, and Reset/Download support Enter. The focused Chrome regression checks those paths and the downloaded CSS bytes; native color-picker dialogs vary by platform, and screen-reader, physical-device and WCAG acceptance are separate.
@@ -188,3 +190,4 @@ Use `contrastRatioUnrounded` for numerical comparisons; the original
 describes why threshold comparisons must not round the computed ratio.
 These synthetic color calculations do not inspect actual text, exceptions,
 rendering, semantics or assistive technology and do not establish conformance.
+

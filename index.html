@@ -39,6 +39,7 @@ button{font:inherit;min-height:44px;border:1px solid GrayText;border-radius:.6re
 #metric{font-weight:750;font-size:1.2rem}
 .note{border-inline-start:4px solid currentColor;padding:.45rem .9rem;margin:1rem 0}
 #status{min-height:1.5rem}
+#theme-changes{padding-inline-start:1.5rem;overflow-wrap:anywhere}
 @media(min-width:58rem){.layout{grid-template-columns:minmax(18rem,1fr) minmax(0,1.4fr)}}
 @media(max-width:420px){.controls{grid-template-columns:1fr}}
 </style>
@@ -81,9 +82,16 @@ button{font:inherit;min-height:44px;border:1px solid GrayText;border-radius:.6re
 <p class="note">Contrast is computed between text and surface colors. A good numeric ratio alone does not prove accessibility or inclusive design.</p>
 <label for="compiled">Compiled CSS variables (select to copy)</label>
 <textarea id="compiled" readonly spellcheck="false" aria-label="Compiled design token CSS"></textarea>
+<section aria-labelledby="comparison-heading">
+<h2 id="comparison-heading">Changes from starting theme</h2>
+<p>Review resolved values before downloading. The action alias counts separately when its brand value changes. This compares values, not visual quality or accessibility.</p>
+<p id="comparison-status" role="status" aria-live="polite"></p>
+<ul id="theme-changes" aria-label="Resolved token changes"></ul>
+</section>
 </section>
 </div>
 <p><strong>New offline browser tool:</strong> <a href="./audit.html">Try the fictional Control Audit Playground</a> for accessible-name, contrast and target-size heuristics. It is educational, not a WCAG audit.</p>
 <p>Developers: <a href="https://github.com/esheenj/design-system-foundations-oss">source, tests and contribution guide on GitHub</a>. This static example runs entirely in the browser.</p>
 </main>
 </body></html>
+
